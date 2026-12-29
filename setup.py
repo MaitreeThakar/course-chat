@@ -150,6 +150,9 @@ setup(
             "course_chat = course_chat.tabs:InstructorChatTab",
             "course_ask = course_chat.tabs:LearnerAskTab",
         ],
+        "xblock.v1": [
+            "chat = course_chat.xblocks.chat:ChatXBlock",
+        ],
     },
     install_requires=load_requirements('requirements/base.in'),
     python_requires=">=3.12",
