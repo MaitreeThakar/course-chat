@@ -16,7 +16,8 @@ from common.djangoapps.student.models import CourseEnrollment
 from common.djangoapps.student.roles import CourseInstructorRole
 from openedx.core.djangoapps.content.course_overviews.models import CourseOverview
 
-from course_chat.models import ChatMessage, ChatThread
+from course_chat.models import ChatMessage, ChatThread, ChatAttachment
+from course_chat.uploads import validate_gif
 
 MAX_BODY_LENGTH = 2000
 PAGE_SIZE = 200
@@ -41,6 +42,13 @@ def _serialize_message(message, viewer):
     return {
         'id': message.id,
         'body': message.body,
+        'attachments':[
+            {
+                'filename':attachment.file.name,
+                'url':attachment.file.url,
+            }
+            for attachment in message.attachments.all()
+        ],
         'created_at': message.created_at.isoformat(),
         'from_student': message.sender_id == message.thread.student_id,
         'sender': message.sender.username,
@@ -87,14 +95,26 @@ def _list_messages(thread, request, incoming_from_student):
 def _create_message(thread, request):
     """Validate the request body and store a new message from the caller."""
     body = request.data.get('body')
-    if not isinstance(body, str) or not body.strip():
+    uploaded_file = request.FILES.get('file')
+
+    if uploaded_file:
+        validate_gif(uploaded_file)
+        
+    if isinstance(body, str):  
+        body = body.strip()
+    else:
+        body = ''
+
+    if not body and not uploaded_file:
         return Response({'error': 'empty-message'}, status=400)
-    body = body.strip()
+   
     if len(body) > MAX_BODY_LENGTH:
         return Response({'error': 'message-too-long', 'max_length': MAX_BODY_LENGTH}, status=400)
 
     with transaction.atomic():
         message = ChatMessage.objects.create(thread=thread, sender=request.user, body=body)
+        if uploaded_file:
+            ChatAttachment.objects.create(message = message,file=uploaded_file)
         ChatThread.objects.filter(pk=thread.pk).update(last_message_at=message.created_at)
     return Response(_serialize_message(message, request.user), status=201)
 

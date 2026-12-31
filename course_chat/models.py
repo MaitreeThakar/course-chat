@@ -61,3 +61,7 @@ class ChatMessage(models.Model):
 
     def __str__(self):
         return f'Message {self.pk} in thread {self.thread_id}'
+
+class ChatAttachment(models.Model):
+    message = models.ForeignKey(ChatMessage,on_delete=models.CASCADE,related_name='attachments')
+    file = models.FileField(upload_to='course_chat/attachments')

@@ -1,4 +1,4 @@
-from django.core.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError
 from PIL import Image, UnidentifiedImageError
 
 UPLOAD_SIZE = 3*1024*1024
@@ -9,7 +9,7 @@ def validate_gif(uploaded_file):
         raise ValidationError("GIF must be 3 MB or smaller")
 
     #checks the MIME type reported by the client
-    if uploaded_file.content_type in ALLOWED_CONTENT_TYPES:
+    if uploaded_file.content_type not in ALLOWED_CONTENT_TYPES:
         raise ValidationError("Only GIF files are allowed.")
 
     try:
@@ -25,9 +25,3 @@ def validate_gif(uploaded_file):
         
     finally:
         uploaded_file.seek(0)
-  
- 
-
-    
-
-

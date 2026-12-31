@@ -3,7 +3,7 @@ Django admin for course_chat.
 """
 from django.contrib import admin
 
-from course_chat.models import ChatMessage, ChatThread
+from course_chat.models import ChatMessage, ChatThread,ChatAttachment
 
 
 class ChatMessageInline(admin.TabularInline):
@@ -34,3 +34,5 @@ class ChatMessageAdmin(admin.ModelAdmin):
     @admin.display(description="Message")
     def short_body(self, obj):
         return obj.body[:60]
+
+admin.site.register(ChatAttachment)
