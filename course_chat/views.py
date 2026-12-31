@@ -17,7 +17,7 @@ from common.djangoapps.student.roles import CourseInstructorRole
 from openedx.core.djangoapps.content.course_overviews.models import CourseOverview
 
 from course_chat.models import ChatMessage, ChatThread, ChatAttachment
-from course_chat.uploads import validate_gif
+from course_chat.uploads import validate_image
 
 MAX_BODY_LENGTH = 2000
 PAGE_SIZE = 200
@@ -95,25 +95,31 @@ def _list_messages(thread, request, incoming_from_student):
 def _create_message(thread, request):
     """Validate the request body and store a new message from the caller."""
     body = request.data.get('body')
-    uploaded_file = request.FILES.get('file')
+    uploaded_files = request.FILES.getlist('files')
 
-    if uploaded_file:
-        validate_gif(uploaded_file)
-        
+    if len(uploaded_files) > 5:
+        return Response(
+            {'error': 'too-many-files', 'max_files': 5},
+            status=400
+        )
+
+    for uploaded_file in uploaded_files:
+        validate_image(uploaded_file)
+            
     if isinstance(body, str):  
         body = body.strip()
     else:
         body = ''
 
-    if not body and not uploaded_file:
+    if not body and not uploaded_files:
         return Response({'error': 'empty-message'}, status=400)
-   
+
     if len(body) > MAX_BODY_LENGTH:
         return Response({'error': 'message-too-long', 'max_length': MAX_BODY_LENGTH}, status=400)
 
     with transaction.atomic():
         message = ChatMessage.objects.create(thread=thread, sender=request.user, body=body)
-        if uploaded_file:
+        for uploaded_file in uploaded_files:
             ChatAttachment.objects.create(message = message,file=uploaded_file)
         ChatThread.objects.filter(pk=thread.pk).update(last_message_at=message.created_at)
     return Response(_serialize_message(message, request.user), status=201)
