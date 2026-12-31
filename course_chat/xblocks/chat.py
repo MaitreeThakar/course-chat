@@ -39,6 +39,17 @@ class ChatXBlock(StudioEditableXBlockMixin, XBlock):
                   <form class="cc-form">
                     <textarea class="cc-input" rows="2" maxlength="2000"
                               placeholder="Type a message" aria-label="Message"></textarea>
+                    <input
+                        type="file"
+                        class="cc-file"
+                        accept="image/gif"
+                        aria-label="Attach GIF"
+                    >
+                    <div class="cc-preview"></div>
+
+
+    <div class="cc-preview"></div>
+
                     <button type="submit" class="cc-send">Send</button>
                   </form>
                 </div>

@@ -120,3 +120,21 @@
     border-radius: 6px;
     padding: 6px;
 }
+
+.cc-gif {
+    display: block;
+    max-width: 250px;
+    max-height: 250px;
+    width: auto;
+    height: auto;
+    border-radius: 8px;
+    margin-top: 8px;
+}
+
+.cc-gif-preview {
+    display: block;
+    max-width: 150px;
+    max-height: 150px;
+    border-radius: 8px;
+    margin: 8px 0;
+}
