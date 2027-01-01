@@ -17,7 +17,7 @@ from common.djangoapps.student.roles import CourseInstructorRole
 from openedx.core.djangoapps.content.course_overviews.models import CourseOverview
 
 from course_chat.models import ChatMessage, ChatThread, ChatAttachment
-from course_chat.uploads import validate_image
+from course_chat.uploads import validate_image,validate_document,ALLOWED_DOCUMENT_TYPES,ALLOWED_IMAGE_TYPES
 
 MAX_BODY_LENGTH = 2000
 PAGE_SIZE = 200
@@ -104,7 +104,15 @@ def _create_message(thread, request):
         )
 
     for uploaded_file in uploaded_files:
-        validate_image(uploaded_file)
+        if uploaded_file.content_type in ALLOWED_IMAGE_TYPES:
+            validate_image(uploaded_file)
+        elif uploaded_file.content_type in ALLOWED_DOCUMENT_TYPES:
+            validate_document(uploaded_file)
+        else:
+            return Response(
+                {'error': 'unsupported-file-type'},
+                status=400
+            )
             
     if isinstance(body, str):  
         body = body.strip()
